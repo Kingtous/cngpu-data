@@ -28,7 +28,8 @@
         "Python 3.10 / torch 2.9.0 / vLLM 0.25.1 / vLLM-Kunlun v0.25.1-dev；xpytorch cp310-torch290、kunlun_ops 0.1.227、xspeedgate_ops 1.5.1",
         "Qwen3-8B fp16 单卡 TP=1，输入 1024 / 输出 256：单流 92.4 tok/s、TTFT p50 0.072 s；16 并发 1214.7 tok/s；64 并发 3173.4 tok/s",
         "Qwen3-8B fp16 输入 4096 / 输出 128：单流 77.1 tok/s、TTFT p50 0.208 s；16 并发 911.4 tok/s",
-        "同一场景对照：fp16 相对 bf16 约 2.8×，block size 由 16 调至 128 约 1.26×，关闭 CUDA Graph 约 0.48×"
+        "同一场景对照：fp16 相对 bf16 约 2.8×，block size 由 16 调至 128 约 1.26×，关闭 CUDA Graph 约 0.48×",
+        "输入 4096 / 输出 128、48 请求：gpu-memory-utilization 由 0.4 调至 0.85 后，48 并发吞吐由 368.5 tok/s 升至 1534.9 tok/s（KV 由 132k 增至 447k tokens）"
       ],
       "links": [
         {
