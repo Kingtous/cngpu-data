@@ -22,9 +22,9 @@
       "repo_path": "",
       "python_module": "vllm",
       "install": "pip install vllm-p800",
-      "snippet": "vllm-p800 doctor && vllm-p800 serve --model /models/Qwen3-8B --dtype bfloat16 --max-model-len 8192",
+      "snippet": "vllm-p800 doctor && vllm-p800 serve --model /models/Qwen3-8B --dtype float16 --block-size 128 --max-model-len 8192",
       "verify_cmd": "vllm-p800 doctor",
-      "reference_metrics": "Qwen3-8B bf16 TP=1, in 1024 / out 256: 28.2 tok/s single stream, 275.1 tok/s at concurrency 16",
+      "reference_metrics": "Qwen3-8B fp16 TP=1, block size 128, in 1024 / out 256: 92.4 tok/s single stream, 1214.7 tok/s at concurrency 16, 3173.4 tok/s at concurrency 64",
       "verified_by": "local-hw"
     }
   ]
