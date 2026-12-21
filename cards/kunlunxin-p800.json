@@ -4,5 +4,41 @@
   "vendorEn": "Kunlunxin",
   "model": "P800",
   "arch": "XPU-P",
-  "projects": []
+  "projects": [
+    {
+      "name": "vllm-p800",
+      "repo": "https://github.com/kingtous/vllm-p800",
+      "maintainers": [
+        "kingtous"
+      ],
+      "status": "verified",
+      "verifiedAt": "2026-12-21",
+      "summary": "昆仑芯 P800 的 vLLM 运行栈安装包：pip 安装后自动部署厂商闭源组件、vLLM 0.25.1 与 vLLM-Kunlun 插件，并配置 XPU 运行环境。",
+      "scope": [
+        "推理部署",
+        "安装器",
+        "运行环境配置",
+        "依赖解析"
+      ],
+      "frameworks": [
+        "vLLM",
+        "PyTorch"
+      ],
+      "highlights": [
+        "Python 3.10 / torch 2.9.0 / vLLM 0.25.1 / vLLM-Kunlun v0.25.1-dev；xpytorch cp310-torch290、kunlun_ops 0.1.227、xspeedgate_ops 1.5.1",
+        "Qwen3-8B bf16 单卡 TP=1，输入 1024 / 输出 256：单流 28.2 tok/s、TTFT p50 0.064 s；16 并发 275.1 tok/s",
+        "Qwen3-8B 输入 4096 / 输出 128：单流 26.3 tok/s、TTFT p50 0.078 s；8 并发 142.5 tok/s"
+      ],
+      "links": [
+        {
+          "label": "项目地址",
+          "url": "https://github.com/kingtous/vllm-p800"
+        },
+        {
+          "label": "性能数据",
+          "url": "https://github.com/kingtous/vllm-p800/tree/main/benchmarks"
+        }
+      ]
+    }
+  ]
 }

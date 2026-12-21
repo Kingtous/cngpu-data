@@ -1,0 +1,31 @@
+{
+  "schema_version": "cngpu-capabilities/v1",
+  "card": "kunlunxin-p800",
+  "hardware": "Kunlunxin P800 OAM (XPU-P, 96 GiB, driver 515.58 / XPU-RT 10.2, xpytorch cp310-torch290)",
+  "capabilities": [
+    {
+      "id": "kunlunxin-p800-vllm-serving",
+      "card": "kunlunxin-p800",
+      "title": "vLLM Serving Stack Installer for Kunlunxin P800 (vllm-p800)",
+      "name": "vLLM Serving Stack Installer for Kunlunxin P800 (vllm-p800)",
+      "kind": "stack",
+      "type": "serving-stack",
+      "tasks": [
+        "vllm",
+        "llm-inference",
+        "serving",
+        "xpu",
+        "kunlunxin"
+      ],
+      "summary": "pip-installable installer that deploys the Kunlunxin P800 vLLM stack (torch 2.9.0, xpytorch, kunlun_ops, xspeedgate_ops, vLLM 0.25.1, vLLM-Kunlun plugin) and applies the XPU runtime environment through a .pth start-up hook.",
+      "source_repo": "kingtous/vllm-p800",
+      "repo_path": "",
+      "python_module": "vllm",
+      "install": "pip install vllm-p800",
+      "snippet": "vllm-p800 doctor && vllm-p800 serve --model /models/Qwen3-8B --dtype bfloat16 --max-model-len 8192",
+      "verify_cmd": "vllm-p800 doctor",
+      "reference_metrics": "Qwen3-8B bf16 TP=1, in 1024 / out 256: 28.2 tok/s single stream, 275.1 tok/s at concurrency 16",
+      "verified_by": "local-hw"
+    }
+  ]
+}

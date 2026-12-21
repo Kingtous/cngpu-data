@@ -1,0 +1,181 @@
+{
+  "schema_version": "cngpu-kb/v2",
+  "hardware": "Kunlunxin P800 OAM (XPU-P, 96 GiB, driver 515.58 / XPU-RT 10.2, xpytorch cp310-torch290)",
+  "entries": [
+    {
+      "id": "KUNLUN-P800-TORCH-001",
+      "arch": "XPU-P",
+      "sdk": "xpytorch cp310-torch290 / torch 2.9.0",
+      "title": "vLLM-Kunlun eval_frame.py override breaks `import torch` on torch 2.9.0",
+      "tags": [
+        "torch",
+        "dynamo",
+        "install",
+        "override",
+        "vllm-kunlun"
+      ],
+      "symptom_patterns": [
+        "cannot import name 'skip_code'",
+        "from torch\\._C\\._dynamo\\.eval_frame"
+      ],
+      "root_cause": "The install guide requires overwriting torch/_dynamo/eval_frame.py with vllm_kunlun/patches/eval_frame.py. That file targets torch 2.5.x and imports skip_code from torch._C._dynamo.eval_frame, which torch 2.9.0 no longer exports.",
+      "fix": "Apply the override only when the installed torch still imports skip_code from torch._C._dynamo.eval_frame; on torch 2.9.0 keep the upstream file.",
+      "evidence": "Reproduced on P800: after applying the documented override, `import torch` fails with ImportError: cannot import name 'skip_code'. Keeping the upstream file resolves it. Implemented in vllm-p800 bootstrap.step_overrides.",
+      "source_repo": "kingtous/vllm-p800",
+      "verified_by": "local-hw",
+      "probe": {
+        "kind": "static",
+        "suite": "static",
+        "impl": null,
+        "timeout_s": 0,
+        "positive_signal": "torch/_dynamo/eval_frame.py imports skip_code from torch._C._dynamo.eval_frame while the installed torch does not export it",
+        "calibrated_positive": null
+      },
+      "apply": {
+        "env": {},
+        "build_flags": [],
+        "patches": []
+      }
+    },
+    {
+      "id": "KUNLUN-P800-XSPEEDGATE-001",
+      "arch": "XPU-P",
+      "sdk": "xspeedgate_ops 1.5.1+87067b3.torch29 / vLLM-Kunlun v0.25.1-dev",
+      "title": "xspeedgate_ops wheel lacks 33 of 69 operators the plugin's Model Runner V2 path calls",
+      "tags": [
+        "xspeedgate",
+        "vllm",
+        "model-runner-v2",
+        "operator",
+        "startup"
+      ],
+      "symptom_patterns": [
+        "AttributeError.*xspeedgate",
+        "apply_grammar_bitmask",
+        "combine_sampled_and_draft_tokens"
+      ],
+      "root_cause": "vLLM-Kunlun v0.25.1-dev references 69 torch.ops.xspeedgate_ops operators; the pinned wheel registers 36. The plugin forces the Model Runner V2 gate open, so the missing operators fail at run time.",
+      "fix": "When operators are missing, do not open the MRV2 gate: set HAS_TRITON False and leave the upstream V2 veto in place so vLLM falls back to the V1 model runner, which only uses operators the wheel provides.",
+      "evidence": "Reproduced on P800: startup log reports 'xspeedgate_ops 缺少 33 个算子 (apply_grammar_bitmask, apply_temperature, apply_write, bad_words, bincount, combine_sampled_and_draft_tokens ...)'; Qwen2.5-0.5B and Qwen3-8B then serve correctly on the V1 runner.",
+      "source_repo": "kingtous/vllm-p800",
+      "verified_by": "local-hw",
+      "probe": {
+        "kind": "static",
+        "suite": "static",
+        "impl": null,
+        "timeout_s": 0,
+        "positive_signal": "torch.ops.xspeedgate_ops does not expose an operator name referenced by vllm_kunlun",
+        "calibrated_positive": null
+      },
+      "apply": {
+        "env": {},
+        "build_flags": [],
+        "patches": []
+      }
+    },
+    {
+      "id": "KUNLUN-P800-LIB-001",
+      "arch": "XPU-P",
+      "sdk": "xpytorch cp310-torch290",
+      "title": "Vendor libraries fail to dlopen libpython3.so in a plain venv",
+      "tags": [
+        "libpython",
+        "dlopen",
+        "venv",
+        "loader",
+        "install"
+      ],
+      "symptom_patterns": [
+        "libpython3\\.so: cannot open shared object file",
+        "import hook error"
+      ],
+      "root_cause": "The vendor objects dlopen(\"libpython3.so\"). Debian/Ubuntu outside conda only ship libpython3.10.so.1.0, and ldconfig indexes libraries by SONAME, so a symlink in a private directory does not make that name resolvable.",
+      "fix": "Symlink libpython3.so into a default loader directory (/usr/lib/x86_64-linux-gnu), which glibc searches by file name, then run ldconfig.",
+      "evidence": "Reproduced on P800 in a clean venv: 'import hook error: libpython3.so: cannot open shared object file'. After linking, KunlunPlatform activates and inference works.",
+      "source_repo": "kingtous/vllm-p800",
+      "verified_by": "local-hw",
+      "probe": {
+        "kind": "static",
+        "suite": "static",
+        "impl": null,
+        "timeout_s": 0,
+        "positive_signal": "ctypes.CDLL('libpython3.so') raises OSError while the environment is not a conda environment",
+        "calibrated_positive": null
+      },
+      "apply": {
+        "env": {},
+        "build_flags": [],
+        "patches": []
+      }
+    },
+    {
+      "id": "KUNLUN-P800-LIB-002",
+      "arch": "XPU-P",
+      "sdk": "xcudart (xpytorch cp310-torch290)",
+      "title": "libcuda.so.1 is unresolvable because its SONAME is libxpucuda.so.1",
+      "tags": [
+        "libcuda",
+        "soname",
+        "ldconfig",
+        "xcudart",
+        "loader"
+      ],
+      "symptom_patterns": [
+        "Error loading library libcuda\\.so\\.1",
+        "undefined symbol: cudaHostPointerGetAttributes"
+      ],
+      "root_cause": "xcudart ships libcuda.so.1 as a symlink to libxpucuda.so (SONAME libxpucuda.so.1), so ldconfig never indexes it under the requested name. Setting LD_LIBRARY_PATH from a .pth hook does not help either, because glibc caches its search path at process start-up.",
+      "fix": "Symlink the xcudart libraries into a default loader directory and run ldconfig, or start the process with LD_LIBRARY_PATH pointing at the xcudart lib directory.",
+      "evidence": "Reproduced on P800: 'Error loading library libcuda.so.1' followed by 'undefined symbol: cudaHostPointerGetAttributes, version libcudart.so.12'; KunlunPlatform was not activated. After linking, the platform activates.",
+      "source_repo": "kingtous/vllm-p800",
+      "verified_by": "local-hw",
+      "probe": {
+        "kind": "static",
+        "suite": "static",
+        "impl": null,
+        "timeout_s": 0,
+        "positive_signal": "ctypes.CDLL('libcuda.so.1') raises OSError although xcudart is installed",
+        "calibrated_positive": null
+      },
+      "apply": {
+        "env": {},
+        "build_flags": [],
+        "patches": []
+      }
+    },
+    {
+      "id": "KUNLUN-P800-VLLM-001",
+      "arch": "XPU-P",
+      "sdk": "vLLM 0.25.1",
+      "title": "vLLM's torchcodec dependency cannot load on XPU",
+      "tags": [
+        "torchcodec",
+        "vllm",
+        "dependency",
+        "xpu",
+        "install"
+      ],
+      "symptom_patterns": [
+        "Could not load this library.*libtorchcodec_image\\.so"
+      ],
+      "root_cause": "vLLM is installed with --no-deps, and filling in its declared dependencies pulls torchcodec (NVIDIA video decoding), whose native image library fails to load on the XPU runtime.",
+      "fix": "Skip NVIDIA-only dependencies when filling vLLM's dependency set (torchcodec, flashinfer, tilelang, nvidia-*, cuda-*, ...); none of them exist in the vendor reference environment.",
+      "evidence": "Reproduced on P800: after installing vLLM's full dependency set the server fails with 'OSError: Could not load this library: .../torchcodec/libtorchcodec_image.so'. Skipping those packages resolves it.",
+      "source_repo": "kingtous/vllm-p800",
+      "verified_by": "local-hw",
+      "probe": {
+        "kind": "static",
+        "suite": "static",
+        "impl": null,
+        "timeout_s": 0,
+        "positive_signal": "import torchcodec raises OSError while loading libtorchcodec_image.so on the XPU runtime",
+        "calibrated_positive": null
+      },
+      "apply": {
+        "env": {},
+        "build_flags": [],
+        "patches": []
+      }
+    }
+  ]
+}
