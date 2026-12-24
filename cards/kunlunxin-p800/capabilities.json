@@ -17,14 +17,14 @@
         "xpu",
         "kunlunxin"
       ],
-      "summary": "pip-installable installer that deploys the Kunlunxin P800 vLLM stack (torch 2.9.0, xpytorch, kunlun_ops, xspeedgate_ops, vLLM 0.25.1, vLLM-Kunlun plugin) and applies the XPU runtime environment through a .pth start-up hook.",
-      "source_repo": "kingtous/vllm-p800",
+      "summary": "pip-installable installer that deploys the Kunlunxin P800 vLLM stack (torch 2.9.0, xpytorch, kunlun_ops, xspeedgate_ops, vLLM 0.25.1, vLLM-Kunlun plugin) and applies the XPU runtime environment through a .pth start-up hook. Requires Linux x86_64, Python 3.10 (vendor wheels are cp310-only), root privileges (the xpytorch installer calls dpkg and links vendor libraries into system library directories), Kunlunxin XPU devices (/dev/xpu*, /dev/xpuctrl) with drivers, and network access to PyPI, GitHub and the vendor BOS hosts (set HTTPS_PROXY when behind a proxy).",
+      "source_repo": "Kingtous/vllm-p800",
       "repo_path": "",
-      "python_module": "vllm",
-      "install": "pip install vllm-p800",
-      "snippet": "vllm-p800 doctor && vllm-p800 serve --model /models/Qwen3-8B --dtype float16 --block-size 128 --max-model-len 8192",
+      "python_module": "vllm_p800",
+      "install": "pip install git+https://github.com/Kingtous/vllm-p800.git@9c5692ea2bb497f0b2d248437ede4034207da07b",
+      "snippet": "vllm-p800 doctor && vllm-p800 serve --model /models/Qwen3-8B --dtype float16 --block-size 128 --max-model-len 8192 --gpu-memory-utilization 0.4 --port 8370",
       "verify_cmd": "vllm-p800 doctor",
-      "reference_metrics": "Qwen3-8B fp16 TP=1, block size 128, in 1024 / out 256: 92.4 tok/s single stream, 1214.7 tok/s at concurrency 16, 3173.4 tok/s at concurrency 64",
+      "reference_metrics": "Qwen3-8B fp16 TP=1, block size 128, in 1024 / out 256, 64 requests per level: 92.4 tok/s single stream, 1214.7 tok/s at concurrency 16, 3173.4 tok/s at concurrency 64. Prompts are generated once before the concurrency sweep, so every level reuses the same 64 unique prompts and prefix cache hits are possible from the second level onward.",
       "verified_by": "local-hw"
     }
   ]
