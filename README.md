@@ -1,5 +1,7 @@
 # `cngpu-data` — Single Source of Truth for CNGPU
 
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](https://github.com/the-shop/mitnc/blob/main/LICENSE)
+
 **`cngpu-data`** is the canonical, community-maintained knowledge repository for [cngpu.org](https://cngpu.org) (website) and [`cngpu/cngpu-kit`](https://github.com/cngpu/cngpu-kit) (agent-native CLI). Both consumers read from this repository — **do not edit generated snapshots inside `cngpu-kit` or `cngpu.github.io`; submit all data PRs here.**
 
 ## Directory Layout
@@ -49,4 +51,4 @@ scripts/
 
 ## License
 
-Apache-2.0 — see [LICENSE](LICENSE).
+MITNC-1.0 (`LicenseRef-MITNC-1.0`) — see [LICENSE](LICENSE).

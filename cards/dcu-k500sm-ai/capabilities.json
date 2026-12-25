@@ -139,6 +139,30 @@
       "verified_by": "local-hw",
       "snippet": "# In the adapted runtime, set K500_MODEL_DIR and TWO_GPUS to the checkpoint and two allocated idle card IDs.\nbash experiments/tp2/serve.sh 2 \"$TWO_GPUS\" 23880 8",
       "verify_cmd": "cd \"$PUBLIC_AUDIO_DIR\" && PYTHONPATH=\"$REPO/tools:$PYTHONPATH\" python \"$REPO/experiments/tp2/bench.py\" --url http://127.0.0.1:23880 --concurrency 1 4 8"
+    },
+    {
+      "id": "k500-qwen3-asr-full-sft",
+      "card": "dcu-k500sm-ai",
+      "title": "K500 Qwen3-ASR full-parameter SFT diagnostic",
+      "name": "K500 Qwen3-ASR full-parameter SFT diagnostic",
+      "kind": "recipe",
+      "type": "distributed-training-diagnostic",
+      "tasks": [
+        "training",
+        "asr",
+        "ddp",
+        "bf16",
+        "rccl",
+        "pytorch"
+      ],
+      "summary": "Full-parameter Qwen3-ASR-0.6B-hf supervised training on pinned public FLEURS audio, global target-token loss normalization, matched local microbatch, DDP communication and optimizer diagnostics.",
+      "source_repo": "tyui99/hygon-k500-infra",
+      "repo_path": "experiments/asr_ddp",
+      "install": "Follow https://github.com/tyui99/hygon-k500-infra/blob/6927165ac4d2f66c03dd9c9466ebbaaba33e2ce2/experiments/asr_ddp/README.md",
+      "snippet": "# Prepare public audio and the pinned HF model; set REPO, MODEL_DIR, PUBLIC_AUDIO_DIR and allocated idle SINGLE_GPU.\ncd \"$PUBLIC_AUDIO_DIR\"\nHIP_VISIBLE_DEVICES=\"$SINGLE_GPU\" CUDA_VISIBLE_DEVICES=\"$SINGLE_GPU\" python \"$REPO/experiments/asr_ddp/train.py\" --model \"$MODEL_DIR\" --phase smoke --batch 4 --micro 2 --steps 2",
+      "verify_cmd": "cd \"$PUBLIC_AUDIO_DIR\" && HIP_VISIBLE_DEVICES=\"$TWO_GPUS\" CUDA_VISIBLE_DEVICES=\"$TWO_GPUS\" python -m torch.distributed.run --nnodes=1 --nproc-per-node=2 --master-addr=127.0.0.1 --master-port=23956 \"$REPO/experiments/asr_ddp/train.py\" --model \"$MODEL_DIR\" --phase parity --batch 8 --micro 4 --steps 6",
+      "reference_metrics": "K500SM_AI, DTK 26.04, DAS torch 2.9, Transformers 5.19.0, 782,426,112 params, BF16 autocast/FP32 params, global batch 8, local microbatch 4, six updates, two seeds. Single/DDP 1396.65/970.89 ms per step, 5.72/8.24 samples/s, 20407/20331 MiB peak allocated per card. Matched train losses; cross-topology first-gradient relative L2 <=1.07e-7, final-update <=4.48e-5, final validation relative difference <=0.169%. 32 system-diagnostic runs; small public-audio subset, no generalization conclusion.",
+      "verified_by": "local-hw"
     }
   ]
 }
